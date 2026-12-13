@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f7f8f6">
+    <meta
+      name="description"
+      content="Discover considered essentials for your home, wardrobe, and everyday rituals at OnlineShop."
+    >
+    <title>OnlineShop — Thoughtful things, well made</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    >
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+  </head>
+  <body>
+    <div class="announcement-bar">
+      <p>Thoughtful finds, delivered with care <span aria-hidden="true">·</span> Free shipping on orders over $75</p>
+    </div>
+
+    <header class="site-header">
+      <div class="header-main page-shell">
+        <a class="wordmark" href="#home" aria-label="OnlineShop home">online<span>shop</span><i>.</i></a>
+
+        <form class="search-form" id="search-form" role="search">
+          <label class="sr-only" for="site-search">Search products</label>
+          <input id="site-search" name="q" type="search" placeholder="Search for something lovely…" autocomplete="off">
+          <button class="icon-button search-submit" type="submit" aria-label="Search">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.5 4.5"></path></svg>
+          </button>
+        </form>
+
+        <div class="header-actions">
+          <a class="text-action account-link" href="#about">Our story</a>
+          <button class="icon-button cart-trigger" id="cart-trigger" type="button" aria-label="Open shopping bag, 0 items">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l1 12H4L5 8Z"></path><path d="M9 9V6a3 3 0 0 1 6 0v3"></path></svg>
+            <span class="cart-count" id="cart-count" aria-live="polite">0</span>
+          </button>
+        </div>
+      </div>
+      <nav class="main-nav" aria-label="Main navigation">
+        <div class="page-shell nav-inner">
+          <a href="#products" data-nav-category="All">Shop all</a>
+          <a href="#products" data-nav-category="Home">Home</a>
+          <a href="#products" data-nav-category="Accessories">Accessories</a>
+          <a href="#products" data-nav-category="Wellness">Wellness</a>
+          <a class="nav-highlight" href="#products" data-nav-category="New">New arrivals <span aria-hidden="true">↗</span></a>
+        </div>
+      </nav>
+    </header>
+
+    <main id="home">
+      <section class="hero page-shell" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <span class="eyebrow"><span class="eyebrow-line"></span> A little more considered</span>
+          <h1 id="hero-title">Make room for<br>the <em>good things.</em></h1>
+          <p>Everyday essentials, thoughtfully chosen. Pieces that feel good to bring home — and even better to keep.</p>
+          <a class="button button-dark" href="#products">Explore the collection <span aria-hidden="true">→</span></a>
+          <div class="hero-note"><span class="note-stars" aria-hidden="true">★★★★★</span><span>Loved by 2,000+ thoughtful shoppers</span></div>
+        </div>
+        <div class="hero-image-wrap">
+          <img
+            class="hero-image"
+            src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&amp;fit=crop&amp;w=1400&amp;q=85"
+            alt="Warm, sunlit living room with a comfortable sofa and natural textures"
+            fetchpriority="high"
+          >
+          <div class="hero-image-tag"><span>THE SLOW LIVING EDIT</span><span>№ 01 / 04</span></div>
+          <div class="hero-sticker" aria-label="Made for everyday living">made for<br><em>everyday</em><br>living</div>
+        </div>
+      </section>
+
+      <section class="benefits page-shell" aria-label="Shopping benefits">
+        <div class="benefit-item"><span class="benefit-icon" aria-hidden="true">✳</span><div><strong>Thoughtfully sourced</strong><span>Good things, made responsibly</span></div></div>
+        <div class="benefit-item"><span class="benefit-icon" aria-hidden="true">⌁</span><div><strong>Free shipping over $75</strong><span>A little treat on us</span></div></div>
+        <div class="benefit-item"><span class="benefit-icon" aria-hidden="true">↺</span><div><strong>Easy, happy returns</strong><span>30 days to make it yours</span></div></div>
+      </section>
+
+      <section class="category-section section-pad" aria-labelledby="category-title">
+        <div class="page-shell">
+          <div class="section-heading category-heading">
+            <div><span class="eyebrow">Find your something</span><h2 id="category-title">Shop by feeling</h2></div>
+            <p>A few good places to start.</p>
+          </div>
+          <div class="category-grid">
+            <button class="category-card" type="button" data-category="Home">
+              <img src="https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&amp;fit=crop&amp;w=700&amp;q=80" alt="" loading="lazy">
+              <span class="category-card-copy"><span>01 / HOME</span><strong>Spaces to settle into</strong><span class="category-arrow" aria-hidden="true">↗</span></span>
+            </button>
+            <button class="category-card" type="button" data-category="Accessories">
+              <img src="https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&amp;fit=crop&amp;w=700&amp;q=80" alt="" loading="lazy">
+              <span class="category-card-copy"><span>02 / ACCESSORIES</span><strong>The finishing touches</strong><span class="category-arrow" aria-hidden="true">↗</span></span>
+            </button>
+            <button class="category-card" type="button" data-category="Wellness">
+              <img src="https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?auto=format&amp;fit=crop&amp;w=700&amp;q=80" alt="" loading="lazy">
+              <span class="category-card-copy"><span>03 / WELLNESS</span><strong>Everyday, a little softer</strong><span class="category-arrow" aria-hidden="true">↗</span></span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section class="product-section section-pad" id="products" aria-labelledby="products-title">
+        <div class="page-shell">
+          <div class="section-heading product-heading">
+            <div><span class="eyebrow">The good stuff</span><h2 id="products-title">A few current favorites</h2></div>
+            <a class="underlined-link" href="#products" id="clear-filters">See the whole collection <span aria-hidden="true">→</span></a>
+          </div>
+          <div class="product-toolbar">
+            <div class="filter-chips" id="filter-chips" aria-label="Filter by category">
+              <button class="filter-chip is-active" type="button" data-filter="All" aria-pressed="true">All finds</button>
+              <button class="filter-chip" type="button" data-filter="Home" aria-pressed="false">Home</button>
+              <button class="filter-chip" type="button" data-filter="Accessories" aria-pressed="false">Accessories</button>
+              <button class="filter-chip" type="button" data-filter="Wellness" aria-pressed="false">Wellness</button>
+            </div>
+            <label class="sort-control" for="sort-products">Sort by
+              <select id="sort-products" name="sort">
+                <option value="featured">Featured</option>
+                <option value="price-low">Price: low to high</option>
+                <option value="price-high">Price: high to low</option>
+                <option value="name">Name: A to Z</option>
+              </select>
+            </label>
+          </div>
+          <p class="results-message" id="results-message" aria-live="polite"></p>
+          <div class="product-grid" id="product-grid" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <section class="newsletter-section">
+        <div class="newsletter-inner page-shell">
+          <div><span class="eyebrow">A good note, now and then</span><h2>A little lovely in your inbox.</h2><p>New finds, thoughtful stories, and 10% off your first order.</p></div>
+          <form class="newsletter-form" id="newsletter-form">
+            <label class="sr-only" for="newsletter-email">Your email address</label>
+            <input id="newsletter-email" name="email" type="email" placeholder="Your email address" required>
+            <button class="button button-dark" type="submit">Count me in <span aria-hidden="true">→</span></button>
+            <span class="newsletter-message" id="newsletter-message" aria-live="polite"></span>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer" id="about">
+      <div class="page-shell footer-main">
+        <div class="footer-brand">
+          <a class="wordmark footer-wordmark" href="#home">online<span>shop</span><i>.</i></a>
+          <p>Good things for everyday living.<br>Chosen with care, sent with love.</p>
+          <div class="social-links" aria-label="Social media"><a href="#about" aria-label="Instagram">ig</a><a href="#about" aria-label="Pinterest">p</a><a href="#about" aria-label="TikTok">tk</a></div>
+        </div>
+        <div class="footer-column"><h3>Come on in</h3><a href="#products">Shop all</a><a href="#products" data-nav-category="Home">Home</a><a href="#products" data-nav-category="Accessories">Accessories</a><a href="#products" data-nav-category="Wellness">Wellness</a></div>
+        <div class="footer-column"><h3>Here to help</h3><a href="#about">Shipping &amp; returns</a><a href="#about">FAQs</a><a href="#about">Get in touch</a><a href="#about">Our story</a></div>
+        <div class="footer-note"><span class="footer-sun" aria-hidden="true">☼</span><p>Less, but lovely.<br>Always.</p><span>MADE FOR THE EVERYDAY</span></div>
+      </div>
+      <div class="footer-bottom page-shell"><span>© <span id="current-year"></span> OnlineShop. Made with intention.</span><span>Demo storefront · No payments are processed</span><a href="#home">Back to top ↑</a></div>
+    </footer>
+
+    <div class="overlay" id="cart-overlay" hidden>
+      <button class="overlay-backdrop" type="button" data-close-cart aria-label="Close shopping bag"></button>
+      <aside class="cart-drawer" id="cart-drawer" role="dialog" aria-modal="true" aria-labelledby="cart-title" tabindex="-1">
+        <div class="drawer-header"><div><span class="eyebrow">Your good finds</span><h2 id="cart-title">Shopping bag <span id="cart-title-count">(0)</span></h2></div><button class="icon-button close-button" type="button" data-close-cart aria-label="Close shopping bag">×</button></div>
+        <div class="cart-items" id="cart-items"></div>
+        <div class="cart-empty" id="cart-empty"><span aria-hidden="true">✳</span><h3>Your bag is taking a breather.</h3><p>Find something lovely to bring home.</p><button class="button button-dark" type="button" data-close-cart>Explore the collection</button></div>
+        <div class="cart-footer" id="cart-footer">
+          <div class="shipping-progress"><div class="shipping-progress-copy"><span id="shipping-message">You’re close to free shipping!</span><strong id="shipping-remaining"></strong></div><div class="progress-track"><span id="shipping-progress-fill"></span></div></div>
+          <div class="subtotal-row"><span>Subtotal</span><strong id="cart-subtotal">$0.00</strong></div>
+          <p class="cart-disclaimer">Shipping and taxes calculated at checkout.</p>
+          <button class="button button-dark checkout-button" id="checkout-trigger" type="button">Continue to demo checkout <span aria-hidden="true">→</span></button>
+        </div>
+      </aside>
+    </div>
+
+    <dialog class="product-dialog" id="product-dialog" aria-labelledby="detail-name">
+      <button class="icon-button close-button dialog-close" type="button" data-close-dialog aria-label="Close product details">×</button>
+      <div id="product-detail-content"></div>
+    </dialog>
+
+    <dialog class="checkout-dialog" id="checkout-dialog" aria-labelledby="checkout-title">
+      <button class="icon-button close-button dialog-close" type="button" data-close-checkout aria-label="Close checkout">×</button>
+      <div class="checkout-content">
+        <span class="checkout-icon" aria-hidden="true">✳</span>
+        <span class="eyebrow">A demo, not a transaction</span>
+        <h2 id="checkout-title">You found some good things.</h2>
+        <p>This sample checkout is for learning only. No personal details or payment information are collected, and no payment will be processed.</p>
+        <div class="checkout-total"><span>Demo order total</span><strong id="checkout-total">$0.00</strong></div>
+        <button class="button button-dark checkout-button" id="finish-checkout" type="button">Finish demo order <span aria-hidden="true">→</span></button>
+      </div>
+    </dialog>
+
+    <div class="toast-region" id="toast-region" role="status" aria-live="polite"></div>
+  </body>
+</html>
