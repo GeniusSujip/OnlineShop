@@ -43,3 +43,4 @@ OnlineShop/
 
 This version intentionally has no backend. A future step could replace the hard-coded catalog with a PHP endpoint that reads products from MySQL, then use `fetch()` in `app.js` to load that data. Server-side order creation, input validation, sessions, and a trusted payment provider would need to be designed separately before accepting real orders.
 # OnlineShop
+# OnlineShop
