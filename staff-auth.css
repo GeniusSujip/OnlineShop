@@ -1,0 +1,25 @@
+.staff-auth-page { min-height: 100vh; display: grid; grid-template-rows: auto 1fr auto; background: var(--wash); }
+.staff-auth-header { display: flex; min-height: 76px; align-items: center; justify-content: space-between; padding-inline: max(24px, calc((100% - var(--shell)) / 2)); border-bottom: 1px solid var(--line); background: var(--paper); }
+.staff-back-link { color: var(--muted); font-size: 11px; }
+.staff-back-link:hover { color: var(--dark-green); }
+.staff-auth-main { width: min(100% - 32px, 480px); align-self: center; margin: 48px auto; padding: 42px; border: 1px solid var(--line); background: var(--paper); box-shadow: 0 16px 45px rgb(34 43 34 / 7%); }
+.staff-auth-main h1 { margin: 13px 0 10px; font-family: var(--serif); font-size: 34px; font-weight: 500; line-height: 1.15; }
+.staff-auth-intro { margin: 0 0 28px; color: var(--muted); font-size: 12px; line-height: 1.7; }
+.staff-auth-form { display: grid; gap: 10px; }
+.staff-auth-form label { margin-top: 8px; font-size: 11px; font-weight: 600; }
+.staff-auth-form input { width: 100%; min-height: 46px; padding: 0 12px; border: 1px solid var(--line); background: #fff; color: var(--ink); }
+.staff-auth-form input:focus { border-color: #9ca992; outline: 2px solid rgb(103 128 95 / 18%); }
+.staff-auth-submit { width: 100%; margin-top: 14px; }
+.staff-auth-error, .staff-auth-notice { margin: 0 0 18px; padding: 12px 14px; font-size: 11px; line-height: 1.6; }
+.staff-auth-error { border: 1px solid #e6c6bd; background: #fff7f4; color: #8d3f32; }
+.staff-auth-error p { margin: 0; }
+.staff-auth-error p + p { margin-top: 5px; }
+.staff-auth-notice { border: 1px solid #d5e0d1; background: #f5f8f3; color: var(--dark-green); }
+.staff-auth-footnote { margin: 22px 0 0; color: var(--muted); font-size: 10px; line-height: 1.6; }
+.staff-auth-footer { padding: 18px 24px; color: var(--muted); font-size: 10px; text-align: center; }
+
+@media (max-width: 520px) {
+  .staff-auth-header { min-height: 66px; padding-inline: 20px; }
+  .staff-auth-main { padding: 30px 24px; }
+  .staff-auth-main h1 { font-size: 29px; }
+}

@@ -1,4 +1,4 @@
-// Demo catalog: replace this array with data from a PHP/MySQL API in a later phase.
+// Sample catalog is shown with a warning if the local PHP API is unavailable.
 window.SHOP_PRODUCTS = [
   {
     id: "linen-cushion",
@@ -118,7 +118,7 @@ window.SHOP_PRODUCTS = [
 (() => {
   "use strict";
 
-  const products = window.SHOP_PRODUCTS;
+  let products = window.SHOP_PRODUCTS;
   const CART_STORAGE_KEY = "onlineshop-cart-v1";
   const FREE_SHIPPING_THRESHOLD = 75;
   const currency = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
@@ -131,6 +131,7 @@ window.SHOP_PRODUCTS = [
     searchForm: document.querySelector("#search-form"),
     searchInput: document.querySelector("#site-search"),
     cartTrigger: document.querySelector("#cart-trigger"),
+    checkoutTrigger: document.querySelector("#checkout-trigger"),
     cartOverlay: document.querySelector("#cart-overlay"),
     cartDrawer: document.querySelector("#cart-drawer"),
     cartItems: document.querySelector("#cart-items"),
@@ -164,10 +165,15 @@ window.SHOP_PRODUCTS = [
 
       return savedCart
         .filter((item) => item && products.some((product) => product.id === item.id))
-        .map((item) => ({
-          id: item.id,
-          quantity: Number.isInteger(item.quantity) ? Math.min(99, Math.max(1, item.quantity)) : 1
-        }));
+        .map((item) => {
+          const product = products.find((candidate) => candidate.id === item.id);
+          const requestedQuantity = Number.isInteger(item.quantity) ? Math.min(99, Math.max(1, item.quantity)) : 1;
+          return {
+            id: item.id,
+            quantity: Math.min(getAvailableStock(product), requestedQuantity)
+          };
+        })
+        .filter((item) => item.quantity > 0);
     } catch (error) {
       console.warn("The saved cart could not be read. Starting with an empty bag.", error);
       return [];
@@ -185,6 +191,30 @@ window.SHOP_PRODUCTS = [
 
   function getProduct(productId) {
     return products.find((product) => product.id === productId);
+  }
+
+  function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, (character) => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    })[character]);
+  }
+
+  function safeProductImage(value) {
+    const source = String(value ?? "").trim();
+    if (/^https?:\/\//i.test(source) || /^assets\/uploads\/products\/[a-f0-9]{32}\.(jpg|png|webp)$/i.test(source)) {
+      return escapeHTML(source);
+    }
+    return "";
+  }
+
+  function getAvailableStock(product) {
+    if (!product) return 0;
+    const stock = Number(product.stock);
+    return Number.isInteger(stock) && stock >= 0 ? stock : 99;
   }
 
   function getCartQuantity() {
@@ -227,21 +257,30 @@ window.SHOP_PRODUCTS = [
       return;
     }
 
-    elements.productGrid.innerHTML = visibleProducts.map((product) => `
+    elements.productGrid.innerHTML = visibleProducts.map((product) => {
+      const soldOut = getAvailableStock(product) === 0;
+      const productId = escapeHTML(product.id);
+      const productName = escapeHTML(product.name);
+      const productCategory = escapeHTML(product.category);
+      const productImage = safeProductImage(product.image);
+      const productImageAlt = escapeHTML(product.imageAlt);
+      const productBadge = escapeHTML(product.badge);
+      return `
       <article class="product-card">
         <div class="product-image-wrap">
-          <button class="product-image-button" type="button" data-product-details="${product.id}" aria-label="View details for ${product.name}">
-            <img src="${product.image}" alt="${product.imageAlt}" loading="lazy">
+          <button class="product-image-button" type="button" data-product-details="${productId}" aria-label="View details for ${productName}">
+            <img src="${productImage}" alt="${productImageAlt}" loading="lazy">
           </button>
-          <span class="product-badge">${product.badge}</span>
-          <button class="quick-add" type="button" data-add-product="${product.id}" aria-label="Add ${product.name} to bag">+</button>
+          <span class="product-badge">${productBadge}</span>
+          <button class="quick-add" type="button" data-add-product="${productId}" aria-label="${soldOut ? `${productName} is sold out` : `Add ${productName} to bag`}" ${soldOut ? "disabled" : ""}>${soldOut ? "−" : "+"}</button>
         </div>
         <div class="product-card-copy">
-          <div class="product-meta"><span>${product.category}</span><span class="product-rating"><span aria-hidden="true">★</span> ${product.rating.toFixed(1)} <span class="review-count">(${product.reviews})</span></span></div>
-          <button class="product-name" type="button" data-product-details="${product.id}">${product.name}</button>
-          <div class="product-price">${product.compareAt ? `<span class="old-price">${currency.format(product.compareAt)}</span>` : ""}<strong>${currency.format(product.price)}</strong></div>
+          <div class="product-meta"><span>${productCategory}</span><span class="product-rating"><span aria-hidden="true">★</span> ${Number(product.rating).toFixed(1)} <span class="review-count">(${Number(product.reviews)})</span></span></div>
+          <button class="product-name" type="button" data-product-details="${productId}">${productName}</button>
+          <div class="product-price">${product.compareAt ? `<span class="old-price">${currency.format(product.compareAt)}</span>` : ""}<strong>${currency.format(product.price)}</strong><span class="stock-availability ${soldOut ? "is-sold-out" : ""}">${soldOut ? "Sold out" : "In stock"}</span></div>
         </div>
-      </article>`).join("");
+      </article>`;
+    }).join("");
   }
 
   function setCategory(category) {
@@ -276,35 +315,57 @@ window.SHOP_PRODUCTS = [
 
     elements.cartItems.innerHTML = cart.map((item) => {
       const product = getProduct(item.id);
+      const atStockLimit = item.quantity >= getAvailableStock(product);
+      const productId = escapeHTML(product.id);
+      const productName = escapeHTML(product.name);
       return `
         <article class="cart-item">
-          <img src="${product.image}" alt="${product.imageAlt}">
+          <img src="${safeProductImage(product.image)}" alt="${escapeHTML(product.imageAlt)}">
           <div class="cart-item-copy">
-            <div class="cart-item-top"><div><span class="cart-item-category">${product.category}</span><h3>${product.name}</h3></div><button class="remove-item" type="button" data-remove-product="${product.id}" aria-label="Remove ${product.name} from bag">×</button></div>
-            <div class="cart-item-bottom"><div class="quantity-control" aria-label="Quantity for ${product.name}"><button type="button" data-quantity-change="-1" data-quantity-id="${product.id}" aria-label="Decrease quantity">−</button><span>${item.quantity}</span><button type="button" data-quantity-change="1" data-quantity-id="${product.id}" aria-label="Increase quantity">+</button></div><strong>${currency.format(product.price * item.quantity)}</strong></div>
+            <div class="cart-item-top"><div><span class="cart-item-category">${escapeHTML(product.category)}</span><h3>${productName}</h3></div><button class="remove-item" type="button" data-remove-product="${productId}" aria-label="Remove ${productName} from bag">×</button></div>
+            <div class="cart-item-bottom"><div class="quantity-control" aria-label="Quantity for ${productName}"><button type="button" data-quantity-change="-1" data-quantity-id="${productId}" aria-label="Decrease quantity">−</button><span>${item.quantity}</span><button type="button" data-quantity-change="1" data-quantity-id="${productId}" aria-label="Increase quantity" ${atStockLimit ? "disabled" : ""}>+</button></div><strong>${currency.format(product.price * item.quantity)}</strong></div>
           </div>
         </article>`;
     }).join("");
   }
 
   function addToCart(productId) {
+    const product = getProduct(productId);
+    if (!product) return;
+
+    const availableStock = getAvailableStock(product);
+    if (availableStock === 0) {
+      showToast("This product is currently sold out.");
+      return;
+    }
+
     const existingItem = cart.find((item) => item.id === productId);
     if (existingItem) {
-      existingItem.quantity = Math.min(99, existingItem.quantity + 1);
+      if (existingItem.quantity >= availableStock) {
+        showToast("You have reached the available stock for this product.");
+        return;
+      }
+      existingItem.quantity = Math.min(availableStock, existingItem.quantity + 1);
     } else {
       cart.push({ id: productId, quantity: 1 });
     }
 
     saveCart();
     updateCart();
-    showToast(`${getProduct(productId).name} added to your bag.`);
+    showToast(`${product.name} added to your bag.`);
   }
 
   function changeQuantity(productId, amount) {
     const item = cart.find((cartItem) => cartItem.id === productId);
     if (!item) return;
 
-    item.quantity += amount;
+    const product = getProduct(productId);
+    const nextQuantity = item.quantity + amount;
+    if (amount > 0 && nextQuantity > getAvailableStock(product)) {
+      showToast("You have reached the available stock for this product.");
+      return;
+    }
+    item.quantity = Math.min(getAvailableStock(product), nextQuantity);
     if (item.quantity <= 0) {
       cart = cart.filter((cartItem) => cartItem.id !== productId);
     }
@@ -335,17 +396,24 @@ window.SHOP_PRODUCTS = [
   function showProductDetails(productId) {
     const product = getProduct(productId);
     if (!product) return;
+    const availableStock = getAvailableStock(product);
+    const soldOut = availableStock === 0;
+    const safeId = escapeHTML(product.id);
+    const safeName = escapeHTML(product.name);
+    const safeCategory = escapeHTML(product.category);
+    const safeBadge = escapeHTML(product.badge);
 
     elements.productDetailContent.innerHTML = `
-      <div class="product-detail-image"><img src="${product.image}" alt="${product.imageAlt}"></div>
+      <div class="product-detail-image"><img src="${safeProductImage(product.image)}" alt="${escapeHTML(product.imageAlt)}"></div>
       <div class="product-detail-copy">
-        <span class="eyebrow">${product.category} · ${product.badge}</span>
-        <h2 id="detail-name">${product.name}</h2>
-        <p class="detail-rating"><span aria-hidden="true">★★★★★</span> ${product.rating.toFixed(1)} <span>(${product.reviews} thoughtful reviews)</span></p>
+        <span class="eyebrow">${safeCategory} · ${safeBadge}</span>
+        <h2 id="detail-name">${safeName}</h2>
+        <p class="detail-rating"><span aria-hidden="true">★★★★★</span> ${Number(product.rating).toFixed(1)} <span>(${Number(product.reviews)} thoughtful reviews)</span></p>
         <div class="product-detail-price">${product.compareAt ? `<span class="old-price">${currency.format(product.compareAt)}</span>` : ""}<strong>${currency.format(product.price)}</strong></div>
-        <p class="detail-description">${product.description}</p>
-        <p class="detail-material"><strong>A little about it</strong><span>${product.material}</span></p>
-        <button class="button button-dark detail-add" type="button" data-add-product="${product.id}">Add to your bag <span aria-hidden="true">→</span></button>
+        <p class="detail-stock ${soldOut ? "is-sold-out" : ""}">${soldOut ? "Currently unavailable" : `${availableStock} available`}</p>
+        <p class="detail-description">${escapeHTML(product.description)}</p>
+        <p class="detail-material"><strong>A little about it</strong><span>${escapeHTML(product.material)}</span></p>
+        <button class="button button-dark detail-add" type="button" data-add-product="${safeId}" ${soldOut ? "disabled" : ""}>${soldOut ? "Sold out" : "Add to your bag"} <span aria-hidden="true">→</span></button>
         <p class="detail-shipping">Free shipping on orders over $75 · Easy, happy returns</p>
       </div>`;
 
@@ -369,6 +437,58 @@ window.SHOP_PRODUCTS = [
     elements.toastRegion.textContent = message;
     elements.toastRegion.classList.add("is-visible");
     toastTimer = window.setTimeout(() => elements.toastRegion.classList.remove("is-visible"), 2800);
+  }
+
+  async function fetchCustomerSession() {
+    const response = await fetch("api/customer-session.php", {
+      headers: { Accept: "application/json" },
+      credentials: "same-origin",
+      cache: "no-store"
+    });
+    const payload = await response.json();
+    if (!response.ok || typeof payload.csrfToken !== "string") {
+      throw new Error(payload.error || "Could not check the customer session.");
+    }
+    return payload;
+  }
+
+  async function loadCustomerSession() {
+    const accountLink = document.querySelector("#customer-account-link");
+    if (!accountLink) return;
+
+    try {
+      const session = await fetchCustomerSession();
+      if (session.authenticated) {
+        accountLink.textContent = "My account";
+        accountLink.href = "customer/account.php";
+      }
+    } catch (error) {
+      console.warn("Could not load the customer session.", error);
+    }
+  }
+
+  async function loadProducts() {
+    try {
+      const response = await fetch("api/products.php", {
+        headers: { Accept: "application/json" }
+      });
+      const payload = await response.json();
+
+      if (!response.ok || !Array.isArray(payload.products)) {
+        throw new Error(payload.error || "The product API returned an unexpected response.");
+      }
+
+      products = payload.products;
+      cart = readCart();
+      saveCart();
+      renderProducts();
+      updateCart();
+    } catch (error) {
+      console.error("Could not load the MySQL product catalog.", error);
+      renderProducts();
+      updateCart();
+      showToast("Database catalog unavailable. Showing sample products; demo orders need the API.");
+    }
   }
 
   elements.filterChips.addEventListener("click", (event) => {
@@ -435,13 +555,42 @@ window.SHOP_PRODUCTS = [
     if (event.target === elements.checkoutDialog) elements.checkoutDialog.close();
   });
 
-  document.querySelector("#finish-checkout").addEventListener("click", () => {
-    cart = [];
-    saveCart();
-    updateCart();
-    elements.checkoutDialog.close();
-    closeCart();
-    showToast("Demo order complete — thanks for exploring!");
+  document.querySelector("#finish-checkout").addEventListener("click", async (event) => {
+    const button = event.currentTarget;
+    if (cart.length === 0 || button.disabled) return;
+
+    button.disabled = true;
+    try {
+      const customerSession = await fetchCustomerSession();
+      const response = await fetch("api/orders.php", {
+        method: "POST",
+        headers: {
+          Accept: "application/json",
+          "Content-Type": "application/json",
+          "X-CSRF-Token": customerSession.csrfToken
+        },
+        body: JSON.stringify({
+          items: cart.map((item) => ({ id: item.id, quantity: item.quantity }))
+        })
+      });
+      const payload = await response.json();
+
+      if (!response.ok || !payload.order) {
+        throw new Error(payload.error || "The demo order could not be saved.");
+      }
+
+      cart = [];
+      saveCart();
+      updateCart();
+      elements.checkoutDialog.close();
+      closeCart();
+      showToast(`Demo order ${payload.order.number} saved. No payment was processed.`);
+    } catch (error) {
+      console.error("Could not save the demo order.", error);
+      showToast(error.message || "Could not save the demo order. Please try again.");
+    } finally {
+      button.disabled = false;
+    }
   });
 
   document.querySelector("#clear-filters").addEventListener("click", (event) => {
@@ -464,6 +613,6 @@ window.SHOP_PRODUCTS = [
   });
 
   document.querySelector("#current-year").textContent = String(new Date().getFullYear());
-  renderProducts();
-  updateCart();
+  loadProducts();
+  loadCustomerSession();
 })();
